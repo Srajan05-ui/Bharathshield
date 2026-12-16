@@ -1,0 +1,32 @@
+from fastapi.testclient import TestClient
+
+from backend.app.main import app
+
+client = TestClient(app)
+
+
+def test_health_does_not_expose_secrets() -> None:
+    response = client.get("/api/v1/health")
+    assert response.status_code == 200
+    assert response.json()["semantic"] in {"blocked", "configured"}
+    assert "key" not in response.text.casefold()
+
+
+def test_scam_analysis_flags_otp_without_a_safety_guarantee() -> None:
+    response = client.post("/api/v1/scam/analyze", json={"text": "Share your OTP now to unblock your bank account."})
+    body = response.json()
+    assert response.status_code == 200
+    assert body["status"] == "potential_match"
+    assert body["analysis_mode"] == "keyword_fallback"
+    assert body["potential_category"] == "otp_credential_request"
+
+
+def test_blank_text_returns_safe_error_envelope() -> None:
+    response = client.post("/api/v1/scam/analyze", json={"text": "   "})
+    assert response.status_code == 422
+    assert response.json()["error"]["code"] == "invalid_request"
+
+
+def test_guardian_requires_event_identifier() -> None:
+    response = client.post("/api/v1/guardian/analyze", json={"text": "Pay advance fee", "event_id": "short"})
+    assert response.status_code == 422

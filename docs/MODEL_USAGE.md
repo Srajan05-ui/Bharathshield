@@ -1,0 +1,3 @@
+# Model Usage
+
+The only planned runtime model during the competition is the permitted Param 2 embedding provider. The provider interface records model ID, vector dimensions, request preprocessing, reference/query embedding operation, timeouts/retries, quota/failure mode and index compatibility metadata. Actual endpoint, headers, payloads, dimensions and credentials remain **blocked pending official documentation**. `BharatgenProvider` therefore fails closed even if environment placeholders are set; it does not guess a request protocol. Test mocks are local-only, visibly labelled and disabled in production.
