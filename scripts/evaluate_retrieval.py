@@ -31,7 +31,9 @@ async def main() -> int:
         results.append({"id": query["id"], "language": query["language"], "expected": query["expected_category"], "actual": actual, "top_3": top_3, "latency_ms": round((time.perf_counter() - started) * 1000, 1)})
     scams = [item for item in results if item["expected"]]
     benign = [item for item in results if not item["expected"]]
-    report = {"top_1_accuracy": sum(item["expected"] == item["actual"] for item in scams) / len(scams), "top_3_recall": sum(item["expected"] in item["top_3"] for item in scams) / len(scams), "benign_false_positives": sum(item["actual"] is not None for item in benign), "average_latency_ms": round(sum(item["latency_ms"] for item in results) / len(results), 1), "results": results}
+    latencies = sorted(item["latency_ms"] for item in results)
+    p95_index = max(0, int(len(latencies) * 0.95) - 1)
+    report = {"top_1_accuracy": sum(item["expected"] == item["actual"] for item in scams) / len(scams), "top_3_recall": sum(item["expected"] in item["top_3"] for item in scams) / len(scams), "benign_false_positives": sum(item["actual"] is not None for item in benign), "average_latency_ms": round(sum(latencies) / len(latencies), 1), "p95_latency_ms": latencies[p95_index], "results": results}
     REPORT.parent.mkdir(parents=True, exist_ok=True)
     REPORT.write_text(json.dumps(report, indent=2), encoding="utf-8")
     print({"report": str(REPORT.relative_to(ROOT)), **report})
