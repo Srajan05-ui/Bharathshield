@@ -94,5 +94,53 @@
     "data_origin": "official_source",
     "review_status": "verified",
     "last_verified": "2026-12-16"
+  },
+  {
+    "id": "fraud-fake-job-001",
+    "module": "fraud",
+    "category": "fake_job_offer",
+    "title": "Be cautious of unsolicited job offers that request payment",
+    "search_text": "job offer cv selected daily salary work from home registration fee advance payment recruiter",
+    "description": "Unexpected job messages that promise easy earnings and then request registration or verification payments are a documented fraud pattern.",
+    "warning_signs": ["Unsolicited high-paying job offer", "Request for registration or verification payment", "Urgency or a link to continue the conversation"],
+    "recommended_actions": ["Independently verify the employer using official details.", "Do not make registration or verification payments to an unverified recruiter.", "Use the official cybercrime reporting portal if you believe you were targeted."],
+    "source_title": "I4C Cyber Crime Information 160 - Fake Job Offer SMSs",
+    "source_url": "https://cybercrime.gov.in/",
+    "language": "en",
+    "data_origin": "official_source",
+    "review_status": "verified",
+    "last_verified": "2026-12-16"
+  },
+  {
+    "id": "fraud-whatsapp-takeover-001",
+    "module": "fraud",
+    "category": "account_takeover",
+    "title": "Avoid suspicious links and unrecognized linked devices",
+    "search_text": "whatsapp linked device pairing code account takeover suspicious link verify phone number ghostpairing",
+    "description": "CERT-In describes a WhatsApp account-takeover campaign that tricks users into linking an attacker-controlled device.",
+    "warning_signs": ["A link asking you to verify before viewing content", "A site asking for your phone number to link a device", "An unrecognized device in linked-device settings"],
+    "recommended_actions": ["Do not enter your phone number on untrusted external sites.", "Review linked devices and log out unrecognized devices.", "Do not click suspicious links, including links sent by known contacts."],
+    "source_title": "CERT-In Advisory CIAD-2025-0055 - WhatsApp Account takeover campaign",
+    "source_url": "https://cert-in.org.in/s2cMainServlet?VLCODE=CIAD-2025-0055&pageid=PUBVLNOTES02",
+    "language": "en",
+    "data_origin": "official_source",
+    "review_status": "verified",
+    "last_verified": "2026-12-16"
+  },
+  {
+    "id": "fraud-atm-pin-001",
+    "module": "fraud",
+    "category": "card_pin_safety",
+    "title": "Protect PIN entry at ATMs and payment keypads",
+    "search_text": "atm pin keypad thermal heat signature suspicious attachment card skimming pos machine",
+    "description": "I4C advises users to protect keypad entry and inspect ATMs for suspicious attachments when using cash or payment machines.",
+    "warning_signs": ["Suspicious attachment at an ATM or keypad", "Unusual transaction alerts after ATM or payment-machine use"],
+    "recommended_actions": ["Cover the keypad while entering your PIN.", "Inspect machines for suspicious attachments.", "Contact your bank promptly about suspicious transactions and use the official cybercrime portal for reporting."],
+    "source_title": "I4C Cyber Crime Information 164 - Heat signatures on keypads",
+    "source_url": "https://cybercrime.gov.in/",
+    "language": "en",
+    "data_origin": "official_source",
+    "review_status": "verified",
+    "last_verified": "2026-12-16"
   }
 ]

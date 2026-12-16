@@ -17,6 +17,7 @@
 - Confirmed the official Param 2 request/response contract with a live smoke test and implemented its validated HTTPX provider adapter.
 - Confirmed end-to-end provider operation against the official endpoint; `param2-embedding` returned a validated 2,048-dimension vector.
 - Added a SQLite knowledge schema, FTS5 table, source-attributed seed dataset and dataset validator.
+- Reviewed I4C and CERT-In source material; added fake-job, account-takeover and ATM/PIN safety records, plus an evaluation-only data preparation path.
 - Verified 4 API tests and Ruff linting pass.
 
 ## Blockers
