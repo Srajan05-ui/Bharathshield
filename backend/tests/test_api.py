@@ -61,3 +61,10 @@ def test_offline_package_excludes_private_analysis_data() -> None:
     assert body["record_count"] >= 9
     assert "embedding" not in response.text.casefold()
     assert "api_key" not in response.text.casefold()
+
+
+def test_openapi_contract_exposes_core_routes() -> None:
+    schema = client.get("/api/v1/openapi.json").json()
+    assert "/api/v1/scam/analyze" in schema["paths"]
+    assert "/api/v1/legal/search" in schema["paths"]
+    assert "/api/v1/guardian/analyze" in schema["paths"]

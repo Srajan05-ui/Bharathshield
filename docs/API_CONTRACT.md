@@ -17,3 +17,24 @@ Analysis responses include `request_id`, `analysis_mode`, a non-probabilistic st
 `GET /offline/knowledge` returns a versioned package containing only reviewed public knowledge records and source metadata. It excludes private analyses, raw message datasets, API keys and embedding vectors. `GET /offline/version` exposes the package version and record count for client cache validation.
 
 `POST /guardian/analyze` accepts only an opted-in, sanitized notification preview and client-generated event ID. Repeated event IDs are deduplicated for a short period without retaining notification content. It uses calibrated semantic retrieval when enabled and labels keyword fallback otherwise.
+
+Export the current versioned schema with `python -m scripts.export_openapi`. The generated report is local/ignored; the live schema is available at `/api/v1/openapi.json` and interactive documentation at `/api/v1/docs`.
+
+## Integration examples
+
+```json
+POST /api/v1/scam/analyze
+{"text":"Pay a registration fee now for a work-from-home job.","source_app":"sms","result_limit":3}
+```
+
+```json
+POST /api/v1/legal/search
+{"query":"bank complaint RBI CMS","language":"en","result_limit":3}
+```
+
+```json
+POST /api/v1/guardian/analyze
+{"text":"Sanitized notification preview only","source_app":"sms","event_id":"client-generated-unique-id"}
+```
+
+Clients must inspect `analysis_mode`, preserve `request_id` for support, show source links, and never interpret a no-match response as a message being safe.
