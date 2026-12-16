@@ -14,6 +14,7 @@
 - Implemented a FastAPI v1 foundation with request IDs, validation, safe errors, restricted CORS, rate limiting, security headers and health diagnostics.
 - Implemented non-persistent deterministic analysis fallback, best-effort redaction and API contract scaffolding for scam, legal and Guardian workflows.
 - Added a Param 2 provider interface that fails closed pending official integration documentation.
+- Confirmed the official Param 2 request/response contract with a live smoke test and implemented its validated HTTPX provider adapter.
 - Verified 4 API tests and Ruff linting pass.
 
 ## Blockers
