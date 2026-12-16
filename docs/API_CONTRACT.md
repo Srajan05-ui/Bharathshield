@@ -38,3 +38,5 @@ POST /api/v1/guardian/analyze
 ```
 
 Clients must inspect `analysis_mode`, preserve `request_id` for support, show source links, and never interpret a no-match response as a message being safe.
+
+`GET /health` exposes safe dependency states only: database, semantic-provider configuration, semantic-index compatibility, semantic enablement and fallback availability. It never returns endpoint credentials or model vectors.

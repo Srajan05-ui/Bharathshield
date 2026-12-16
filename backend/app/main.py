@@ -100,7 +100,21 @@ async def validation_error(request: Request, _: RequestValidationError) -> JSONR
 
 @app.get("/api/v1/health")
 async def health() -> dict:
-    return {"status": "ok", "database": "ready", "semantic": "configured" if settings.semantic_configured else "blocked", "fallback": "available"}
+    index_status = "missing"
+    if INDEX_PATH.exists():
+        try:
+            index = SemanticIndex.load(INDEX_PATH)
+            index_status = "ready" if index.model_id == settings.bharatgen_model_name else "model_mismatch"
+        except SemanticIndexError:
+            index_status = "invalid"
+    return {
+        "status": "ok",
+        "database": "ready",
+        "semantic_provider": "configured" if settings.semantic_configured else "blocked",
+        "semantic_index": index_status,
+        "semantic_enabled": settings.semantic_retrieval_enabled,
+        "fallback": "available",
+    }
 
 
 @app.get("/api/v1/categories")

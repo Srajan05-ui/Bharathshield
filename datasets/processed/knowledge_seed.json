@@ -142,5 +142,44 @@
     "data_origin": "official_source",
     "review_status": "verified",
     "last_verified": "2026-12-16"
+  },
+  {
+    "id": "fraud-digital-arrest-001",
+    "module": "fraud",
+    "category": "digital_arrest_impersonation",
+    "title": "Treat digital-arrest threats as a fraud warning",
+    "search_text": "digital arrest police cbi narcotics enforcement directorate video call threat money transfer",
+    "description": "Criminals may impersonate law-enforcement or government agencies, make false allegations and demand money while keeping a victim on a call.",
+    "warning_signs": ["Threats of a so-called digital arrest", "Demand for money to settle a false case", "Pressure to remain on a video or messaging call"],
+    "recommended_actions": ["Do not transfer money or share financial information.", "End the contact and verify through official channels.", "Use the National Cybercrime Reporting Portal if targeted."],
+    "source_title": "National Cybercrime Portal advisory - Digital Arrest",
+    "source_url": "https://cybercrime.gov.in/pdf/Advisories/ADVISORYTAU-ADV-003DigitalArrest06.03.2025.pdf",
+    "language": "en", "data_origin": "official_source", "review_status": "verified", "last_verified": "2026-12-16"
+  },
+  {
+    "id": "fraud-kyc-link-001",
+    "module": "fraud",
+    "category": "kyc_phishing",
+    "title": "Verify KYC requests through official bank channels",
+    "search_text": "kyc update account blocked frozen link bank otp pin password urgent",
+    "description": "Unsolicited KYC-update messages can use false urgency and unverified links to obtain account or identity information.",
+    "warning_signs": ["Threat to freeze or block an account", "Link requesting KYC details", "Request for OTP, PIN or password"],
+    "recommended_actions": ["Contact the bank through its official website or branch.", "Do not share credentials or KYC documents through unverified links.", "Report financial cyber fraud promptly through official channels."],
+    "source_title": "RBI cautions against KYC updation frauds",
+    "source_url": "https://www.rbi.org.in/Scripts/BS_PressReleaseDisplay.aspx?prid=57244",
+    "language": "en", "data_origin": "official_source", "review_status": "verified", "last_verified": "2026-12-16"
+  },
+  {
+    "id": "fraud-fake-customer-care-001",
+    "module": "fraud",
+    "category": "fake_customer_care",
+    "title": "Use official customer-care details only",
+    "search_text": "customer care number search engine bank support helpline card details otp cvv",
+    "description": "Fraudsters may publish fake customer-care contact details and ask callers for confidential banking information.",
+    "warning_signs": ["Customer-care number found only in a search result", "Request for card credentials, OTP or CVV"],
+    "recommended_actions": ["Obtain contact details from the official institution website.", "Never provide confidential banking details to an unverified caller."],
+    "source_title": "RBI BE(A)WARE - frauds through search-engine results",
+    "source_url": "https://rbi.org.in/commonman/Upload/english/Content/PDFs/English%20BEAWARE.pdf",
+    "language": "en", "data_origin": "official_source", "review_status": "verified", "last_verified": "2026-12-16"
   }
 ]

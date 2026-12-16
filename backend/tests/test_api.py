@@ -8,7 +8,8 @@ client = TestClient(app)
 def test_health_does_not_expose_secrets() -> None:
     response = client.get("/api/v1/health")
     assert response.status_code == 200
-    assert response.json()["semantic"] in {"blocked", "configured"}
+    assert response.json()["semantic_provider"] in {"blocked", "configured"}
+    assert response.json()["semantic_index"] in {"missing", "ready", "model_mismatch", "invalid"}
     assert "key" not in response.text.casefold()
 
 
