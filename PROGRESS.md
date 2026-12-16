@@ -26,6 +26,6 @@
 
 ## Next
 
-1. Build and validate the Param 2 reference index from reviewed records, then connect it to fraud analysis.
-2. Expand verified multilingual fraud, legal and reporting records with independent evaluation queries.
-3. Add offline knowledge export and HTTP-level rate-limit tests.
+1. Expand verified multilingual fraud, legal and reporting records with independent evaluation queries.
+2. Report top-3, latency and outage-recovery metrics from the evaluation suite.
+3. Coordinate API examples and semantic-mode behavior with the frontend/mobile integration.

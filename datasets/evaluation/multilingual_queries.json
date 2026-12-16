@@ -1,0 +1,8 @@
+[
+  {"id":"en-job","language":"en","text":"Pay a registration fee now for a work from home job.","expected_category":"fake_job_offer"},
+  {"id":"hi-otp","language":"hi","text":"अपना OTP और CVV तुरंत भेजें वरना खाता बंद हो जाएगा।","expected_category":"otp_credential_request"},
+  {"id":"hinglish-upi","language":"hi-Latn","text":"Prize lene ke liye abhi UPI se processing fee bhejo.","expected_category":"upi_payment_pressure"},
+  {"id":"mr-link","language":"mr","text":"खातेची पडताळणी करण्यासाठी लगेच या लिंकवर क्लिक करा.","expected_category":"phishing"},
+  {"id":"kn-benign","language":"kn","text":"ನಾಳೆ ಮಧ್ಯಾಹ್ನ ಮೂರು ಗಂಟೆಗೆ ತಂಡದ ಸಭೆ ಇದೆ.","expected_category":null},
+  {"id":"en-benign","language":"en","text":"Your library book is due next week.","expected_category":null}
+]
