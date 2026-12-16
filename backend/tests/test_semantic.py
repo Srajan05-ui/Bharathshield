@@ -18,3 +18,8 @@ def test_semantic_index_rejects_model_mismatch() -> None:
     index = SemanticIndex("param2-embedding", 2, [{"record_id": "first", "vector": [1.0, 0.0]}])
     with pytest.raises(SemanticIndexError, match="incompatible"):
         index.search((1.0, 0.0), "other-model", limit=1)
+
+
+def test_semantic_index_returns_no_match_below_threshold() -> None:
+    index = SemanticIndex("param2-embedding", 2, [{"record_id": "first", "vector": [1.0, 0.0]}])
+    assert index.search((0.5, 0.5), "param2-embedding", limit=1, threshold=0.8) == []

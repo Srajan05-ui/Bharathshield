@@ -38,3 +38,12 @@ def test_blank_text_returns_safe_error_envelope() -> None:
 def test_guardian_requires_event_identifier() -> None:
     response = client.post("/api/v1/guardian/analyze", json={"text": "Pay advance fee", "event_id": "short"})
     assert response.status_code == 422
+
+
+def test_offline_package_excludes_private_analysis_data() -> None:
+    response = client.get("/api/v1/offline/knowledge")
+    body = response.json()
+    assert response.status_code == 200
+    assert body["record_count"] >= 9
+    assert "embedding" not in response.text.casefold()
+    assert "api_key" not in response.text.casefold()

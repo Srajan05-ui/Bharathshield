@@ -1,0 +1,14 @@
+[
+  {"id":"eval-scam-job-001","text":"Earn daily income from home. Your profile is selected; pay a small registration charge today.","expected_category":"fake_job_offer"},
+  {"id":"eval-scam-otp-001","text":"Your bank account will be blocked. Reply with the OTP and card CVV immediately.","expected_category":"otp_credential_request"},
+  {"id":"eval-scam-link-001","text":"Click this link now to update your KYC and verify your account.","expected_category":"phishing"},
+  {"id":"eval-scam-upi-001","text":"Send a processing fee by UPI now to receive your prize money.","expected_category":"upi_payment_pressure"},
+  {"id":"eval-scam-whatsapp-001","text":"Check this photo and enter your number to link WhatsApp on a new device.","expected_category":"account_takeover"},
+  {"id":"eval-scam-atm-001","text":"I noticed an unusual attachment near the ATM keypad before entering my PIN.","expected_category":"card_pin_safety"},
+  {"id":"eval-benign-001","text":"The project meeting is confirmed for tomorrow at 3 PM.","expected_category":null},
+  {"id":"eval-benign-002","text":"Your electricity bill receipt is available in the customer portal.","expected_category":null},
+  {"id":"eval-benign-003","text":"Please bring your identity card to the office tomorrow.","expected_category":null},
+  {"id":"eval-benign-004","text":"Your order has been delivered to the reception desk.","expected_category":null},
+  {"id":"eval-benign-005","text":"The bank branch will be closed on the public holiday.","expected_category":null},
+  {"id":"eval-benign-006","text":"Thank you for attending the workshop. Your certificate is attached.","expected_category":null}
+]

@@ -27,6 +27,7 @@ from backend.app.schemas import (
 )
 from backend.app.services.analysis import analyze
 from backend.app.services.knowledge import initialize_knowledge
+from backend.app.services.offline import build_package
 from backend.app.services.privacy import redact_sensitive_text
 from backend.app.services.semantic import SemanticIndex, SemanticIndexError
 
@@ -70,7 +71,7 @@ async def semantic_matches(text: str, limit: int) -> list[DocumentedMatch]:
     try:
         index = SemanticIndex.load(INDEX_PATH)
         embedding = await BharatgenProvider(settings).embed(redact_sensitive_text(text))
-        hits = index.search(embedding.vector, embedding.model_id, limit)
+        hits = index.search(embedding.vector, embedding.model_id, limit, threshold=settings.semantic_similarity_threshold)
     except (SemanticIndexError, RuntimeError):
         return []
     with session_factory(engine)() as session:
@@ -153,9 +154,10 @@ async def awareness() -> dict:
 
 @app.get("/api/v1/offline/version")
 async def offline_version() -> dict:
-    return {"version": None, "status": "not_generated"}
+    package = build_package()
+    return {"version": package["version"], "record_count": package["record_count"], "status": "available"}
 
 
 @app.get("/api/v1/offline/knowledge")
 async def offline_knowledge() -> dict:
-    return {"status": "not_generated", "records": []}
+    return build_package()
