@@ -15,6 +15,7 @@
 - Implemented non-persistent deterministic analysis fallback, best-effort redaction and API contract scaffolding for scam, legal and Guardian workflows.
 - Added a Param 2 provider interface that fails closed pending official integration documentation.
 - Confirmed the official Param 2 request/response contract with a live smoke test and implemented its validated HTTPX provider adapter.
+- Confirmed end-to-end provider operation against the official endpoint; `param2-embedding` returned a validated 2,048-dimension vector.
 - Verified 4 API tests and Ruff linting pass.
 
 ## Blockers
