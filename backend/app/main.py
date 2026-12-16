@@ -26,6 +26,7 @@ from backend.app.schemas import (
     LegalSearchRequest,
 )
 from backend.app.services.analysis import analyze
+from backend.app.services.guardian import GuardianDeduplicator
 from backend.app.services.knowledge import initialize_knowledge
 from backend.app.services.offline import build_package
 from backend.app.services.privacy import redact_sensitive_text
@@ -34,6 +35,7 @@ from backend.app.services.semantic import SemanticIndex, SemanticIndexError
 settings = get_settings()
 engine = create_database_engine(settings)
 INDEX_PATH = Path(__file__).resolve().parents[2] / "data" / "embeddings" / "reference_index.json"
+guardian_deduplicator = GuardianDeduplicator()
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s %(message)s")
 
 
@@ -124,6 +126,8 @@ async def scam_analyze(payload: AnalyzeRequest, request: Request):
 
 @app.post("/api/v1/guardian/analyze")
 async def guardian_analyze(payload: GuardianRequest, request: Request):
+    if not guardian_deduplicator.first_seen(payload.event_id):
+        return {"request_id": request.state.request_id, "status": "duplicate_event", "analysis_mode": "keyword_fallback", "alert_title": "Already processed", "recommended_actions": [], "related_legal_record_ids": [], "sources": [], "disclaimer": "This event ID was recently processed; notification content is not retained."}
     result = analyze(payload.text, request.state.request_id, payload.result_limit)
     return {**result.model_dump(), "alert_title": "Review this notification carefully", "disclaimer": "Only analyze previews you explicitly opted to share; no content is retained by this endpoint."}
 

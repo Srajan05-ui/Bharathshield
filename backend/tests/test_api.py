@@ -40,6 +40,14 @@ def test_guardian_requires_event_identifier() -> None:
     assert response.status_code == 422
 
 
+def test_guardian_deduplicates_event_without_retaining_text() -> None:
+    payload = {"text": "Share your OTP immediately", "event_id": "guardian-event-123"}
+    assert client.post("/api/v1/guardian/analyze", json=payload).status_code == 200
+    duplicate = client.post("/api/v1/guardian/analyze", json=payload)
+    assert duplicate.json()["status"] == "duplicate_event"
+    assert "OTP" not in duplicate.text
+
+
 def test_offline_package_excludes_private_analysis_data() -> None:
     response = client.get("/api/v1/offline/knowledge")
     body = response.json()
