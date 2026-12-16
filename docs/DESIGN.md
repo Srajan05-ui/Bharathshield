@@ -2,7 +2,7 @@
 
 ## Architecture
 
-BharatShield is a modular Python monolith: FastAPI routes validate and redact input, services coordinate rules and retrieval, repositories access SQLite/FTS5, and providers isolate Param 2 HTTP calls. The application does not retain private analysis inputs.
+JanSuraksha is a modular Python monolith: FastAPI routes validate and redact input, services coordinate rules and retrieval, repositories access SQLite/FTS5, and providers isolate Param 2 HTTP calls. The application does not retain private analysis inputs.
 
 ```mermaid
 flowchart LR

@@ -1,4 +1,4 @@
-# BharatShield x NyayaSetu - Product Requirements
+# JanSuraksha - Product Requirements
 
 ## Problem and users
 
@@ -7,7 +7,7 @@ Indian citizens need a fast, privacy-conscious way to recognize common digital f
 ## Core journeys
 
 1. A user submits a suspicious SMS, WhatsApp, Gmail or manual message and receives documented fraud-pattern matches, warning signs, precautions, official reporting channels and limitations.
-2. A user searches NyayaSetu for verified complaint, consumer, banking or legal-aid guidance and receives source-linked records, not generated legal advice.
+2. A user searches JanSuraksha for verified complaint, consumer, banking or legal-aid guidance and receives source-linked records, not generated legal advice.
 3. An opted-in Android companion redacts a notification preview locally, sends only permitted text, and shows a non-invasive safety alert.
 4. During provider or network failure, users receive explicitly labelled keyword/offline guidance.
 

@@ -10,7 +10,7 @@ class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
     app_env: str = "development"
-    app_name: str = "BharatShield API"
+    app_name: str = "JanSuraksha API"
     database_url: str = "sqlite:///./data/bharatshield.db"
     bharatgen_api_url: str | None = None
     bharatgen_api_key: str | None = None

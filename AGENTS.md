@@ -1,4 +1,4 @@
-# BharatShield contributor guide
+# JanSuraksha contributor guide
 
 ## Scope and ownership
 

@@ -1,1 +1,1 @@
-"""BharatShield backend package."""
+"""JanSuraksha backend package."""

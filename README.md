@@ -1,4 +1,4 @@
-# 🛡️ BharatShield × NyayaSetu
+# 🛡️ JanSuraksha
 
 > Privacy-conscious fraud awareness and source-linked legal information for Indian citizens.
 
