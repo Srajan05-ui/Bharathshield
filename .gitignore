@@ -9,4 +9,5 @@ htmlcov/
 data/
 data files/
 datasets/embeddings/
+data/embeddings/
 reports/

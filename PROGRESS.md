@@ -26,6 +26,6 @@
 
 ## Next
 
-1. Connect fraud analysis to persisted retrieval and build compatible Param 2 reference indexing.
+1. Build and validate the Param 2 reference index from reviewed records, then connect it to fraud analysis.
 2. Expand verified multilingual fraud, legal and reporting records with independent evaluation queries.
 3. Add offline knowledge export and HTTP-level rate-limit tests.

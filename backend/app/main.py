@@ -1,6 +1,7 @@
 import json
 import logging
 from contextlib import asynccontextmanager
+from pathlib import Path
 
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
@@ -10,17 +11,28 @@ from fastapi.responses import JSONResponse
 from backend.app.config import get_settings
 from backend.app.database import create_database_engine, session_factory
 from backend.app.middleware import InMemoryRateLimitMiddleware, RequestContextMiddleware
+from backend.app.providers.bharatgen_provider import BharatgenProvider
 from backend.app.repositories.knowledge import (
     list_categories,
+    records_by_ids,
     records_for_module,
     search_records,
 )
-from backend.app.schemas import AnalyzeRequest, GuardianRequest, LegalSearchRequest
+from backend.app.schemas import (
+    AnalyzeRequest,
+    Citation,
+    DocumentedMatch,
+    GuardianRequest,
+    LegalSearchRequest,
+)
 from backend.app.services.analysis import analyze
 from backend.app.services.knowledge import initialize_knowledge
+from backend.app.services.privacy import redact_sensitive_text
+from backend.app.services.semantic import SemanticIndex, SemanticIndexError
 
 settings = get_settings()
 engine = create_database_engine(settings)
+INDEX_PATH = Path(__file__).resolve().parents[2] / "data" / "embeddings" / "reference_index.json"
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s %(message)s")
 
 
@@ -52,6 +64,32 @@ def record_response(record) -> dict:
     }
 
 
+async def semantic_matches(text: str, limit: int) -> list[DocumentedMatch]:
+    if not settings.semantic_retrieval_enabled or not INDEX_PATH.exists():
+        return []
+    try:
+        index = SemanticIndex.load(INDEX_PATH)
+        embedding = await BharatgenProvider(settings).embed(redact_sensitive_text(text))
+        hits = index.search(embedding.vector, embedding.model_id, limit)
+    except (SemanticIndexError, RuntimeError):
+        return []
+    with session_factory(engine)() as session:
+        records = records_by_ids(session, [hit.record_id for hit in hits])
+    return [
+        DocumentedMatch(
+            record_id=hit.record_id,
+            category=records[hit.record_id].category,
+            title=records[hit.record_id].title,
+            warning_signs=json.loads(records[hit.record_id].warning_signs_json),
+            recommended_actions=json.loads(records[hit.record_id].recommended_actions_json),
+            citations=[Citation(title=records[hit.record_id].source_title, url=records[hit.record_id].source_url)],
+            similarity=round(hit.score, 4),
+        )
+        for hit in hits
+        if hit.record_id in records
+    ]
+
+
 @app.exception_handler(RequestValidationError)
 async def validation_error(request: Request, _: RequestValidationError) -> JSONResponse:
     return error(request, 422, "invalid_request", "Request data is invalid.")
@@ -70,6 +108,16 @@ async def categories() -> dict:
 
 @app.post("/api/v1/scam/analyze")
 async def scam_analyze(payload: AnalyzeRequest, request: Request):
+    matches = await semantic_matches(payload.text, payload.result_limit)
+    if matches:
+        return {
+            "request_id": request.state.request_id,
+            "analysis_mode": "semantic",
+            "status": "potential_match",
+            "potential_category": matches[0].category,
+            "documented_matches": [match.model_dump() for match in matches],
+            "limitations": ["Similarity is retrieval relevance, not a probability or safety determination."],
+        }
     return analyze(payload.text, request.state.request_id, payload.result_limit)
 
 

@@ -21,6 +21,7 @@ class Settings(BaseSettings):
     allowed_origins: str = "http://localhost:5173"
     request_max_characters: int = Field(default=4_000, ge=100, le=20_000)
     rate_limit_per_minute: int = Field(default=30, ge=1, le=300)
+    semantic_retrieval_enabled: bool = False
 
     @property
     def origins(self) -> list[str]:

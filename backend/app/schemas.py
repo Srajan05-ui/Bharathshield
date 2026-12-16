@@ -52,6 +52,7 @@ class DocumentedMatch(BaseModel):
     warning_signs: list[str]
     recommended_actions: list[str]
     citations: list[Citation]
+    similarity: float | None = None
 
 
 class AnalyzeResponse(BaseModel):

@@ -60,3 +60,10 @@ def search_records(session: Session, module: str, query: str, limit: int) -> lis
     for token in tokens[:6]:
         statement = statement.where(KnowledgeRecord.search_text.ilike(f"%{token}%"))
     return list(session.scalars(statement.limit(limit)))
+
+
+def records_by_ids(session: Session, record_ids: list[str]) -> dict[str, KnowledgeRecord]:
+    if not record_ids:
+        return {}
+    records = session.scalars(select(KnowledgeRecord).where(KnowledgeRecord.id.in_(record_ids))).all()
+    return {record.id: record for record in records}
