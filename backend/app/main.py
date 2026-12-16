@@ -128,6 +128,19 @@ async def scam_analyze(payload: AnalyzeRequest, request: Request):
 async def guardian_analyze(payload: GuardianRequest, request: Request):
     if not guardian_deduplicator.first_seen(payload.event_id):
         return {"request_id": request.state.request_id, "status": "duplicate_event", "analysis_mode": "keyword_fallback", "alert_title": "Already processed", "recommended_actions": [], "related_legal_record_ids": [], "sources": [], "disclaimer": "This event ID was recently processed; notification content is not retained."}
+    matches = await semantic_matches(payload.text, payload.result_limit)
+    if matches:
+        return {
+            "request_id": request.state.request_id,
+            "status": "potential_match",
+            "category": matches[0].category,
+            "analysis_mode": "semantic",
+            "alert_title": "Review this notification carefully",
+            "recommended_actions": matches[0].recommended_actions,
+            "related_legal_record_ids": [],
+            "sources": [citation.model_dump() for match in matches for citation in match.citations],
+            "disclaimer": "Only analyze previews you explicitly opted to share; no content is retained by this endpoint.",
+        }
     result = analyze(payload.text, request.state.request_id, payload.result_limit)
     return {**result.model_dump(), "alert_title": "Review this notification carefully", "disclaimer": "Only analyze previews you explicitly opted to share; no content is retained by this endpoint."}
 

@@ -48,6 +48,12 @@ def test_guardian_deduplicates_event_without_retaining_text() -> None:
     assert "OTP" not in duplicate.text
 
 
+def test_guardian_fallback_exposes_privacy_disclaimer() -> None:
+    response = client.post("/api/v1/guardian/analyze", json={"text": "Pay advance fee now", "event_id": "guardian-event-456"})
+    assert response.status_code == 200
+    assert "no content is retained" in response.json()["disclaimer"]
+
+
 def test_offline_package_excludes_private_analysis_data() -> None:
     response = client.get("/api/v1/offline/knowledge")
     body = response.json()
