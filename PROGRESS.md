@@ -16,6 +16,7 @@
 - Added a Param 2 provider interface that fails closed pending official integration documentation.
 - Confirmed the official Param 2 request/response contract with a live smoke test and implemented its validated HTTPX provider adapter.
 - Confirmed end-to-end provider operation against the official endpoint; `param2-embedding` returned a validated 2,048-dimension vector.
+- Added a SQLite knowledge schema, FTS5 table, source-attributed seed dataset and dataset validator.
 - Verified 4 API tests and Ruff linting pass.
 
 ## Blockers
@@ -24,6 +25,6 @@
 
 ## Next
 
-1. Define a small, source-attributed seed dataset and validation tooling.
-2. Add SQLite/FTS repositories and load only verified records.
-3. Obtain official Param 2 endpoint, authentication, payload and dimension specifications; then implement the live adapter and independent evaluation.
+1. Connect fraud analysis to persisted retrieval and build compatible Param 2 reference indexing.
+2. Expand verified multilingual fraud, legal and reporting records with independent evaluation queries.
+3. Add offline knowledge export and HTTP-level rate-limit tests.

@@ -12,6 +12,14 @@ def test_health_does_not_expose_secrets() -> None:
     assert "key" not in response.text.casefold()
 
 
+def test_legal_search_returns_source_linked_record() -> None:
+    response = client.post("/api/v1/legal/search", json={"query": "bank complaint rbi cms"})
+    body = response.json()
+    assert response.status_code == 200
+    assert body["status"] == "potential_match"
+    assert body["records"][0]["source"]["url"].startswith("https://")
+
+
 def test_scam_analysis_flags_otp_without_a_safety_guarantee() -> None:
     response = client.post("/api/v1/scam/analyze", json={"text": "Share your OTP now to unblock your bank account."})
     body = response.json()
