@@ -8,6 +8,12 @@
 
 ## Completed
 
+- Added automated frontend tests for HTML escaping and safe HTTPS source-link rendering; frontend CI runs them.
+
+- Added mobile navigation and a user-controlled option to remove saved offline guidance from the browser.
+
+- Excluded local secrets, data, and build artifacts from Docker build context; SQLite backup now uses the online backup API. Restore validation has regression tests.
+
 - Added a configurable three-second semantic-provider time budget for scam and Guardian requests; slow providers fall back to keyword analysis.
 - Added frontend CI for locked dependency installation, security audit and production builds; browser journey checks remain manual.
 
