@@ -81,14 +81,15 @@ function offlinePackage() {
 }
 
 function renderRecord(record) {
+  const copy = getCopy(state.lang);
   return `<article class="result-card">
     <span class="record-tag">${escapeHtml((record.category || 'GUIDANCE').replaceAll('_', ' '))}</span>
     <h3>${escapeHtml(record.title)}</h3>
     ${record.description ? `<p>${escapeHtml(record.description)}</p>` : ''}
-    ${record.warning_signs?.length ? `<strong>General warning signs (documented guidance)</strong><ul>${record.warning_signs.map(x => `<li>${escapeHtml(x)}</li>`).join('')}</ul>` : ''}
-    ${record.recommended_actions?.length ? `<strong>Suggested next steps</strong><ul>${record.recommended_actions.map(x => `<li>${escapeHtml(x)}</li>`).join('')}</ul>` : ''}
+    ${record.warning_signs?.length ? `<strong>${escapeHtml(copy.recordWarnings)}</strong><ul>${record.warning_signs.map(x => `<li>${escapeHtml(x)}</li>`).join('')}</ul>` : ''}
+    ${record.recommended_actions?.length ? `<strong>${escapeHtml(copy.recordActions)}</strong><ul>${record.recommended_actions.map(x => `<li>${escapeHtml(x)}</li>`).join('')}</ul>` : ''}
     ${record.source ? safeLink(record.source) : (record.citations || []).map(safeLink).join(' ')}
-    ${record.last_verified ? `<small>Source reviewed: ${escapeHtml(record.last_verified)}</small>` : ''}
+    ${record.last_verified ? `<small>${escapeHtml(copy.recordReviewed)}: ${escapeHtml(record.last_verified)}</small>` : ''}
   </article>`;
 }
 
@@ -109,7 +110,7 @@ function renderScamResult(copy) {
     <div class="result-heading">
       <span>${escapeHtml(matches.length ? copy.resultFoundBadge : copy.resultNoMatchBadge)}</span>
       <h3>${escapeHtml(matches.length ? copy.resultFoundTitle : copy.resultNoMatchTitle)}</h3>
-      <p class="notice">${escapeHtml(data.analysis_mode === 'semantic' ? 'Semantic retrieval' : 'Keyword fallback')} · ${escapeHtml(copy.resultSub)}</p>
+      <p class="notice">${escapeHtml(data.analysis_mode === 'semantic' ? copy.semanticMode : copy.keywordMode)} · ${escapeHtml(copy.resultSub)}</p>
     </div>
     <div class="explain-grid">
       <section class="signal-card found" aria-label="${escapeHtml(copy.foundHeading)}">
@@ -255,7 +256,7 @@ function renderOfflineSavedRecords(copy) {
   });
   return filtered.length
     ? filtered.slice(0, 12).map(r => renderRecord({ ...r, source: { title: r.source_title, url: r.source_url } })).join('')
-    : '<p class="notice">No saved guidance matched. Try clearing the filter or using another keyword.</p>';
+    : `<p class="notice">${escapeHtml(copy.offlineNoMatch)}</p>`;
 }
 
 function healthStatusText(copy) {
@@ -288,7 +289,7 @@ function renderApp() {
         <span class="brand-icon">${shieldMark}</span>
         <span>jan<span class="brand-light">suraksha</span><small>${escapeHtml(copy.brandSub)}</small></span>
       </a>
-      <nav aria-label="Main navigation">
+      <nav aria-label="${escapeHtml(copy.mainNavigation)}">
         <a href="#check">${escapeHtml(copy.nav.check)}</a>
         <a href="#recovery">${escapeHtml(copy.nav.recovery)}</a>
         <a href="#upi">${escapeHtml(copy.nav.upi)}</a>
@@ -300,7 +301,7 @@ function renderApp() {
       <div class="header-tools">
         <label class="language-control">
           <span>🌐</span>
-          <select id="lang-select" aria-label="Interface language">
+          <select id="lang-select" aria-label="${escapeHtml(copy.interfaceLanguage)}">
             ${Object.entries(languages)
               .map(([code, label]) => `<option value="${escapeHtml(code)}" ${code === state.lang ? 'selected' : ''}>${escapeHtml(label)}</option>`)
               .join('')}
@@ -310,7 +311,7 @@ function renderApp() {
       </div>
     </header>
 
-    <nav class="mobile-nav" aria-label="Mobile navigation">
+    <nav class="mobile-nav" aria-label="${escapeHtml(copy.mobileNavigation)}">
       <a href="#home">${escapeHtml(copy.nav.home)}</a>
       <a href="#check">${escapeHtml(copy.nav.check)}</a>
       <a href="#recovery">${escapeHtml(copy.nav.recovery)}</a>
@@ -571,7 +572,7 @@ function renderApp() {
                 ? `<p class="notice error">${escapeHtml(state.legalData.error)}</p>`
                 : (state.legalData.records?.length
                     ? state.legalData.records.map(renderRecord).join('')
-                    : '<p class="notice">No matching guidance found. Try “bank” or “consumer”.</p>') +
+                    : `<p class="notice">${escapeHtml(copy.guidanceNoMatch)}</p>`) +
                   `<p class="notice">${escapeHtml(state.legalData.disclaimer || '')}</p>`
               : ''
           }

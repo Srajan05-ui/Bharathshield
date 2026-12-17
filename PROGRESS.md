@@ -1,5 +1,7 @@
 # Progress
 
+- Language follow-up: translated result-card headings, retrieval mode, empty states and navigation accessibility labels in English, Hindi and Marathi. The interface now states that retrieved records remain in English and that Hindi and Marathi guidance awaits fluent human review. Verified the language selector in a local browser, frontend tests and production build, 27 backend tests, and Ruff. Full translation review and Android Guardian device implementation/testing remain outstanding.
+
 ## Status
 
 - **Current phase:** Phase 1 - backend foundation
