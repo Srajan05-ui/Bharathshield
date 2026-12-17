@@ -42,3 +42,5 @@ Clients must inspect `analysis_mode`, preserve `request_id` for support, show so
 When semantic retrieval is enabled, the provider call has a total time budget controlled by `SEMANTIC_REQUEST_TIMEOUT_SECONDS` (default 3 seconds). On timeout, scam and Guardian analysis use `keyword_fallback`; this is not a guarantee that the message is safe.
 
 `GET /health` exposes safe dependency states only: database, semantic-provider configuration, semantic-index compatibility, semantic enablement and fallback availability. It never returns endpoint credentials or model vectors.
+
+The `database` field reports `ready` after a basic knowledge-table query or `unavailable` on a database error. `status` becomes `degraded` when the database check fails. Provider `configured` and index `ready` do not prove a live provider call will succeed.

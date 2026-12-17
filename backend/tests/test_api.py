@@ -1,5 +1,6 @@
 from fastapi.testclient import TestClient
 
+import backend.app.main as main_module
 from backend.app.main import app
 
 client = TestClient(app)
@@ -11,6 +12,21 @@ def test_health_does_not_expose_secrets() -> None:
     assert response.json()["semantic_provider"] in {"blocked", "configured"}
     assert response.json()["semantic_index"] in {"missing", "ready", "model_mismatch", "invalid"}
     assert "key" not in response.text.casefold()
+
+
+def test_health_reports_unavailable_database(monkeypatch) -> None:
+    from sqlalchemy.exc import OperationalError
+
+    class BrokenEngine:
+        def connect(self):
+            raise OperationalError("database unavailable", {}, Exception("private detail"))
+
+    monkeypatch.setattr(main_module, "engine", BrokenEngine())
+    response = client.get("/api/v1/health")
+    assert response.status_code == 200
+    assert response.json()["status"] == "degraded"
+    assert response.json()["database"] == "unavailable"
+    assert "private detail" not in response.text
 
 
 def test_legal_search_returns_source_linked_record() -> None:

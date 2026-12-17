@@ -8,6 +8,8 @@
 
 ## Completed
 
+- Health now checks the knowledge table and reports degraded database status; the frontend displays service availability without claiming live Param 2 connectivity.
+
 - Added automated frontend tests for HTML escaping and safe HTTPS source-link rendering; frontend CI runs them.
 
 - Added mobile navigation and a user-controlled option to remove saved offline guidance from the browser.

@@ -8,6 +8,8 @@ from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
+from sqlalchemy import text
+from sqlalchemy.exc import SQLAlchemyError
 
 from backend.app.config import get_settings
 from backend.app.database import create_database_engine, session_factory
@@ -104,6 +106,12 @@ async def validation_error(request: Request, _: RequestValidationError) -> JSONR
 
 @app.get("/api/v1/health")
 async def health() -> dict:
+    try:
+        with engine.connect() as connection:
+            connection.execute(text("SELECT id FROM knowledge_records LIMIT 1"))
+        database_status = "ready"
+    except SQLAlchemyError:
+        database_status = "unavailable"
     index_status = "missing"
     if INDEX_PATH.exists():
         try:
@@ -112,8 +120,8 @@ async def health() -> dict:
         except SemanticIndexError:
             index_status = "invalid"
     return {
-        "status": "ok",
-        "database": "ready",
+        "status": "ok" if database_status == "ready" else "degraded",
+        "database": database_status,
         "semantic_provider": "configured" if settings.semantic_configured else "blocked",
         "semantic_index": index_status,
         "semantic_enabled": settings.semantic_retrieval_enabled,
