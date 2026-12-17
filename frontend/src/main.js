@@ -1,6 +1,7 @@
 import './style.css';
 import './cyber.css';
 import { escapeHtml, safeLink } from './safety.js';
+import { languages, translatedText } from './languages.js';
 
 const api = (import.meta.env.VITE_API_BASE_URL || (import.meta.env.DEV ? 'http://127.0.0.1:8000' : window.location.origin)).replace(/\/$/, '');
 const app = document.querySelector('#app');
@@ -40,6 +41,31 @@ mobileNav.className = 'mobile-nav';
 mobileNav.setAttribute('aria-label', 'Mobile navigation');
 mobileNav.innerHTML = '<a href="#check">Scam check</a><a href="#guidance">Guidance</a><a href="#resources">Resources</a><a href="#offline">Offline</a>';
 document.querySelector('.header').after(mobileNav);
+const languageControl = document.createElement('label');
+languageControl.className = 'language-control';
+languageControl.innerHTML = '<span>Language / भाषा</span><select aria-label="Interface language"></select>';
+const languageSelect = languageControl.querySelector('select');
+for (const [code, label] of Object.entries(languages)) languageSelect.add(new Option(label, code));
+document.querySelector('.header').append(languageControl);
+const sourceText = new WeakMap();
+function setLanguage(language) {
+  document.documentElement.lang = language;
+  const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, {acceptNode(node) {
+    return node.parentElement.closest('script,style,svg,.result,.resource-grid,#offline-status,.service-status,.language-control') ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT;
+  }});
+  while (walker.nextNode()) {
+    const node = walker.currentNode;
+    if (!sourceText.has(node)) sourceText.set(node, node.nodeValue);
+    const original = sourceText.get(node);
+    const trimmed = original.trim();
+    if (trimmed) node.nodeValue = original.replace(trimmed, translatedText(trimmed, language));
+  }
+  document.querySelectorAll('input[placeholder],textarea[placeholder]').forEach(element => {
+    if (!element.dataset.originalPlaceholder) element.dataset.originalPlaceholder = element.placeholder;
+    element.placeholder = translatedText(element.dataset.originalPlaceholder, language);
+  });
+}
+languageSelect.addEventListener('change', () => setLanguage(languageSelect.value));
 if ('serviceWorker' in navigator && import.meta.env.PROD) navigator.serviceWorker.register('/sw.js').catch(() => {});
 const offlineSection = document.createElement('section');
 offlineSection.className = 'section offline'; offlineSection.id = 'offline';
