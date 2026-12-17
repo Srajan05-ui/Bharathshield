@@ -8,6 +8,9 @@
 
 ## Completed
 
+- Added a responsive frontend for scam checks, legal-information search and resources. Production build and browser integration checks pass with keyword fallback. A production browser test saved 12 public records, searched them offline, and reloaded the app offline. Android and live semantic frontend testing remain pending. Patched Vite to 6.4.6 after a dependency audit; npm reports zero vulnerabilities.
+- Added keyboard skip navigation, visible focus and reduced-motion support. A synthetic live Param 2 backend check returned the expected fake-job category; browser-to-provider and Android device tests remain pending.
+
 - Reviewed the seven-page Member 1 brief, including rendered pages.
 - Inspected available toolchain: Python 3.11.0, Node 22.18.0, npm 10.9.3, Git 2.52.0.
 - Created the Member 1 branch and Phase 0 specifications.
