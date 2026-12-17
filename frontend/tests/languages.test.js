@@ -20,3 +20,13 @@ test('getCopy returns full UI copy for English, Hindi, and Marathi', () => {
     assert.equal(copy.features.length, 6);
   }
 });
+
+test('all supported languages provide every interface copy key', () => {
+  const keys = Object.keys(getCopy('en')).sort();
+  for (const lang of ['hi', 'mr']) {
+    assert.deepEqual(Object.keys(getCopy(lang)).sort(), keys, `${lang} copy keys`);
+    for (const key of ['requestError', 'rateLimitError', 'resourcesError', 'offlineSaveError', 'safetyTools']) {
+      assert.ok(getCopy(lang)[key], `${lang}.${key}`);
+    }
+  }
+});

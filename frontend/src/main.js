@@ -96,7 +96,7 @@ function renderRecord(record) {
 function renderScamResult(copy) {
   const data = state.scamResponse;
   if (!data) return '';
-  if (data.errorMessage) return `<p class="notice error">${escapeHtml(data.errorMessage)}</p>`;
+  if (data.errorKey) return `<p class="notice error">${escapeHtml(copy[data.errorKey])}</p>`;
 
   const matches = data.documented_matches || [];
   const { found, generalAdvice } = explainWarningSigns(
@@ -141,7 +141,7 @@ function renderScamResult(copy) {
       </section>
     </div>
     ${matches.map(renderRecord).join('')}
-    ${(data.limitations || []).map(x => `<p class="notice">${escapeHtml(x)}</p>`).join('')}
+    ${data.localFallback ? `<p class="notice">${escapeHtml(copy.healthOffline)}</p>` : (data.limitations || []).map(x => `<p class="notice">${escapeHtml(x)}</p>`).join('')}
     <p><a class="source-link" href="#recovery">${escapeHtml(copy.nextStepsLink)} ↗</a></p>
   `;
 }
@@ -204,7 +204,7 @@ function renderGuardianResult(copy) {
   if (res.kind === 'paused') return `<article class="result-card"><p class="notice">${escapeHtml(copy.guardianPausedMsg)}</p></article>`;
   if (res.kind === 'disabled') return `<article class="result-card"><p class="notice">${escapeHtml(copy.guardianAppDisabledMsg)}</p></article>`;
   if (res.kind === 'need_opt_in') return `<article class="result-card"><p class="notice error">${escapeHtml(copy.guardianCloudNeedOptIn)}</p></article>`;
-  if (res.kind === 'error') return `<article class="result-card"><p class="notice error">${escapeHtml(res.message)}</p></article>`;
+  if (res.kind === 'error') return `<article class="result-card"><p class="notice error">${escapeHtml(copy[res.errorKey] || copy.requestError)}</p></article>`;
   if (res.kind === 'local') {
     const { found } = explainWarningSigns(res.text, [], state.lang);
     return `
@@ -237,7 +237,7 @@ function renderGuardianResult(copy) {
       ${data.recommended_actions?.length ? `<ul>${data.recommended_actions.map(x => `<li>${escapeHtml(x)}</li>`).join('')}</ul>` : ''}
       ${(data.sources || []).map(safeLink).join(' ')}
       <p class="notice" style="margin-top:10px;">${escapeHtml(data.disclaimer || '')}</p>
-      <small>Request ID: ${escapeHtml(data.request_id || 'local')}</small>
+      <small>${escapeHtml(copy.requestId)}: ${escapeHtml(data.request_id || 'local')}</small>
     </article>
   `;
 }
@@ -341,9 +341,9 @@ function renderApp() {
           <div class="hero-art" aria-hidden="true">
             <div class="orbit orbit-one"></div>
             <div class="orbit orbit-two"></div>
-            <div class="float-node node-tl">1930 · SOS READY</div>
-            <div class="float-node node-tr">NO PIN TO RECEIVE</div>
-            <div class="float-node node-bl">OFFLINE KIT · ${escapeHtml(offlineKit.lastReviewed)}</div>
+            <div class="float-node node-tl">1930 · ${escapeHtml(copy.heroEmergency)}</div>
+            <div class="float-node node-tr">${escapeHtml(copy.heroNoPin)}</div>
+            <div class="float-node node-bl">${escapeHtml(copy.nav.offline)} · ${escapeHtml(offlineKit.lastReviewed)}</div>
             <div class="shield"><div class="shield-inner">${shieldMark}</div></div>
             <div class="art-card">
               <span>✦</span>
@@ -371,7 +371,7 @@ function renderApp() {
         <p>${escapeHtml(copy.introLead)}</p>
       </section>
 
-      <section class="features section" aria-label="Safety tools">
+      <section class="features section" aria-label="${escapeHtml(copy.safetyTools)}">
         ${copy.features
           .map(
             (feat, idx) => `
@@ -569,7 +569,7 @@ function renderApp() {
           ${
             state.legalData
               ? state.legalData.error
-                ? `<p class="notice error">${escapeHtml(state.legalData.error)}</p>`
+                ? `<p class="notice error">${escapeHtml(copy[state.legalData.error] || copy.requestError)}</p>`
                 : (state.legalData.records?.length
                     ? state.legalData.records.map(renderRecord).join('')
                     : `<p class="notice">${escapeHtml(copy.guidanceNoMatch)}</p>`) +
@@ -592,7 +592,7 @@ function renderApp() {
           ${
             state.resourcesData
               ? state.resourcesData.error
-                ? `<p class="notice error">${escapeHtml(state.resourcesData.error)}</p>`
+                ? `<p class="notice error">${escapeHtml(copy[state.resourcesData.error] || copy.requestError)}</p>`
                 : (state.resourcesData.resources || []).map(renderRecord).join('')
               : ''
           }
@@ -642,7 +642,7 @@ function renderApp() {
 
         <p id="offline-status" class="notice" role="status">
           ${escapeHtml(
-            state.offlineMessage ||
+            (state.offlineMessage && copy[state.offlineMessage]) ||
               (saved
                 ? copy.offlineSavedFmt(saved.records.length, saved.version, latestReview, savedAtLabel)
                 : copy.offlineNoneSaved),
@@ -731,11 +731,7 @@ function showView(shouldScroll = true) {
 async function request(path, options = {}) {
   const response = await fetch(`${api}${path}`, options);
   if (!response.ok) {
-    throw new Error(
-      response.status === 429
-        ? 'Too many requests. Please wait a moment and try again.'
-        : 'We could not complete your request. Please try again.',
-    );
+    throw new Error(response.status === 429 ? 'rateLimitError' : 'requestError');
   }
   return response.json();
 }
@@ -797,7 +793,7 @@ function bindEvents() {
     const target = document.querySelector('#scam-result');
     const submittedText = msgInput.value.trim();
     if (!submittedText) {
-      state.scamResponse = { errorMessage: copy.emptyMsgError };
+      state.scamResponse = { errorKey: 'emptyMsgError' };
       target.innerHTML = renderScamResult(copy);
       return;
     }
@@ -819,7 +815,7 @@ function bindEvents() {
         analysis_mode: 'keyword_fallback',
         found_indicators: [],
         documented_matches: [],
-        limitations: [copy.healthOffline],
+        localFallback: true,
       };
     } finally {
       btn.disabled = false;
@@ -894,7 +890,7 @@ function bindEvents() {
     } else if (!state.guardianApps[state.guardianApp]) {
       state.guardianResult = { kind: 'disabled' };
     } else if (!guardianInput.value.trim()) {
-      state.guardianResult = { kind: 'error', message: copy.emptyMsgError };
+      state.guardianResult = { kind: 'error', errorKey: 'emptyMsgError' };
     } else {
       state.guardianResult = { kind: 'local', text: guardianInput.value.trim() };
     }
@@ -919,7 +915,7 @@ function bindEvents() {
     }
     const text = guardianInput.value.trim();
     if (!text) {
-      state.guardianResult = { kind: 'error', message: copy.emptyMsgError };
+      state.guardianResult = { kind: 'error', errorKey: 'emptyMsgError' };
       target.innerHTML = renderGuardianResult(copy);
       return;
     }
@@ -937,7 +933,7 @@ function bindEvents() {
       });
       state.guardianResult = { kind: 'cloud', text, data };
     } catch (err) {
-      state.guardianResult = { kind: 'error', message: err.message };
+      state.guardianResult = { kind: 'error', errorKey: err.message };
     } finally {
       btn.disabled = false;
       target.innerHTML = renderGuardianResult(copy);
@@ -960,7 +956,7 @@ function bindEvents() {
         result_limit: 5,
       });
     } catch (err) {
-      state.legalData = { error: `${err.message} Check that the backend is running.` };
+      state.legalData = { error: err.message };
     } finally {
       btn.disabled = false;
       renderApp();
@@ -975,7 +971,7 @@ function bindEvents() {
     try {
       state.resourcesData = await request('/api/v1/resources');
     } catch {
-      state.resourcesData = { error: 'Resources are unavailable right now. Check the offline kit for emergency contacts.' };
+      state.resourcesData = { error: 'resourcesError' };
     } finally {
       btn.disabled = false;
       renderApp();
@@ -1009,7 +1005,7 @@ function bindEvents() {
       localStorage.setItem(offlineKey, JSON.stringify({ version: data.version, savedAt, records }));
       state.offlineMessage = '';
     } catch {
-      state.offlineMessage = 'Could not save guidance. Check your connection and device storage, then try again.';
+      state.offlineMessage = 'offlineSaveError';
     } finally {
       btn.disabled = false;
       renderApp();

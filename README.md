@@ -48,6 +48,10 @@ Access the bundled emergency checklist, `1930` helpline, `cybercrime.gov.in`, RB
 
 Fraudulent messages can create urgency, impersonate institutions or ask for sensitive information. People need an accessible way to pause, understand possible warning signs and locate official information—especially when a message does not fit an exact keyword.
 
+**Example:** someone receives a message asking for an OTP to unblock a bank account. They can remove personal details, check the message, and review any identified warning signs and official reporting links. A result is informational and does not prove that a message is safe or fraudulent.
+
+**Who it is for:** people in India seeking accessible first-step digital safety information, including people helping family members respond to a suspicious message.
+
 ## 💡 How JanSuraksha helps
 
 1. **🔎 Explainable message check:** submit a suspicious text to see literal warning indicators found in your text separately from general documented warning signs, plus recommended actions and source links.
@@ -57,7 +61,7 @@ Fraudulent messages can create urgency, impersonate institutions or ask for sens
 5. **📱 Consent-first Guardian companion:** interactive web consent console (global pause, per-app toggles, local-only inspection, and separate opt-in for `/api/v1/guardian/analyze`) plus a starter Kotlin blueprint in `mobile/android-guardian/`. Android Gradle builds and real-device notification-listener testing are **still pending**.
 6. **🆘 "I've already been scammed" recovery guide & UPI/QR safety check:** interactive checklists for sent money, shared OTP/PIN, clicked link, or installed remote app with `1930` and `cybercrime.gov.in` links (never promises recovery or submits reports automatically), plus an interactive RBI-sourced UPI/QR check.
 
-Navigation, warning-sign indicators, UPI/QR safety check, recovery checklists, Guardian controls, and the offline safety kit are available in **English, Hindi, and Marathi**. Backend source-linked knowledge records currently remain in their reviewed English source; additional languages will be added after fluent review.
+Navigation, warning-sign indicators, UPI/QR safety check, recovery checklists, Guardian controls, and the offline safety kit are available in **English, Hindi, and Marathi**. The interface and these languages have automated coverage; English, Hindi and Marathi home-page switching has also been checked in a browser. Backend source-linked knowledge records and some backend response text remain in English. Hindi and Marathi safety translations still require fluent human review.
 
 ## 🧠 How it works
 
@@ -161,7 +165,7 @@ npm test
 npm run build
 ```
 
-The initial multilingual control run reported **4/4 top-1 and top-3 scam matches** and **0/2 benign false positives**. This six-query sample is too small to establish real-world accuracy. A subsequent live latency run averaged about 11.5 seconds across six queries; provider performance varies, and the API has a shorter semantic time budget with fallback. Broader independent testing, calibration and measured reports remain necessary. See [testing strategy](docs/TESTING.md).
+The recorded Param 2 control run reported **4/4 top-1 and top-3 scam matches** and **0/2 benign false positives**. The controls include English, Hindi, Romanized Hindi, Marathi and one benign Kannada query. The report records the expected and returned categories for each query: [queries](datasets/evaluation/multilingual_queries.json) · [results](reports/evaluation/multilingual_retrieval.json) · [evaluation script](scripts/evaluate_retrieval.py). This six-query sample is too small to establish real-world accuracy; it does not establish full Kannada interface support. A recorded live run averaged about 11.5 seconds across six queries; provider performance varies, and the API has a shorter semantic time budget with fallback. A comparable keyword baseline and broader independent testing remain future work. See [testing strategy](docs/TESTING.md).
 
 ## 🔐 Privacy and safety
 

@@ -1,5 +1,7 @@
 # Progress
 
+- Localized remaining client-side request errors, offline errors, safety-tool label and hero text, including when changing languages after an error. Added interface dictionary parity coverage and clarified the evaluator-facing README and recorded evaluation limitations. Backend guidance remains English and multilingual safety content still needs fluent human review.
+
 - Language follow-up: translated result-card headings, retrieval mode, empty states and navigation accessibility labels in English, Hindi and Marathi. The interface now states that retrieved records remain in English and that Hindi and Marathi guidance awaits fluent human review. Verified the language selector in a local browser, frontend tests and production build, 27 backend tests, and Ruff. Full translation review and Android Guardian device implementation/testing remain outstanding.
 
 ## Status
