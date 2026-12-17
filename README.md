@@ -12,11 +12,37 @@ JanSuraksha helps people in India examine suspicious messages and find source-li
 
 ### A clear starting point
 
-![JanSuraksha homepage with cyber-safety navigation and shield illustration](docs/assets/home.png)
+![JanSuraksha homepage with animated shield hero and cyber-safety navigation](docs/assets/home.png)
 
-### Check a suspicious message
+### Explainable warning signs (`#check`)
 
-![Message-check page with privacy guidance and analysis form](docs/assets/message-check.png)
+See which literal indicators were actually found in your submitted message separately from general documented advice—without treating similarity as a fraud probability.
+
+![Explainable warning signs separating found cues from general guidance](docs/assets/message-check.png)
+
+### 🚨 "I've already been scammed" recovery guide (`#recovery`)
+
+Choose what happened (*sent money*, *shared an OTP/PIN/password*, *clicked a link*, or *installed a remote-access app*) for a source-linked, checkable action checklist with direct `1930` helpline and [National Cybercrime Reporting Portal](https://cybercrime.gov.in/Webform/cyber_suspect.aspx) links.
+
+![Recovery guide with 1930 emergency banner and interactive checklist](docs/assets/recovery-guide.png)
+
+### 💳 Interactive UPI & QR safety check (`#upi`)
+
+Verify PIN-to-receive, QR-refund, Collect-request, and screen-sharing claims with a 2-step payment check and [RBI BE(A)WARE](https://rbi.org.in/commonman/Upload/english/Content/PDFs/English%20BEAWARE.pdf) guidance.
+
+![Interactive UPI and QR safety check showing Money IN vs Money OUT guidance](docs/assets/upi-check.png)
+
+### 📱 Consent-first Guardian companion (`#guardian`)
+
+Preview local-first notification checks with global pause, per-app toggles (`SMS`, `WhatsApp`, `Gmail`), and a separate off-by-default cloud analysis opt-in, alongside the Kotlin blueprint in `mobile/android-guardian/`.
+
+![Consent-first Guardian companion controls and notification preview](docs/assets/guardian.png)
+
+### 📴 Offline safety kit (`#offline`)
+
+Access the bundled emergency checklist, `1930` helpline, `cybercrime.gov.in`, RBI CMS, and `1915` contacts with explicit **Last reviewed** labels even without internet, plus local search across saved knowledge records.
+
+![Offline safety kit with bundled emergency checklist, official contacts, and review dates](docs/assets/offline-kit.png)
 
 ## 🎯 The problem
 
@@ -57,8 +83,9 @@ Only the permitted Param 2 embedding model is used as a runtime AI model; no gen
 
 | Layer | Technology |
 | --- | --- |
-| Web frontend | Vite, JavaScript, responsive CSS, service worker |
-| Backend | Python, FastAPI, Pydantic, HTTPX |
+| Web frontend | Vite, ES modules, animated responsive CSS, PWA service worker |
+| Mobile blueprint | Kotlin `NotificationListenerService` starter (`mobile/android-guardian/`, real-device testing pending) |
+| Backend | Python 3.11, FastAPI, Pydantic, HTTPX |
 | Retrieval | BharatGen Param 2 embeddings, NumPy cosine similarity, keyword fallback |
 | Knowledge storage | SQLite and FTS5; source-attributed records |
 | Testing & delivery | Pytest, Ruff, Node tests, GitHub Actions, Docker configuration |
