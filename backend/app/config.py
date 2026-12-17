@@ -22,6 +22,7 @@ class Settings(BaseSettings):
     request_max_characters: int = Field(default=4_000, ge=100, le=20_000)
     rate_limit_per_minute: int = Field(default=30, ge=1, le=300)
     semantic_retrieval_enabled: bool = False
+    semantic_request_timeout_seconds: float = Field(default=3.0, gt=0, le=30)
     semantic_similarity_threshold: float = Field(default=0.65, ge=0.0, le=1.0)
 
     @property

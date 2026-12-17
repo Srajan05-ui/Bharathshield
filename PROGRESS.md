@@ -8,6 +8,9 @@
 
 ## Completed
 
+- Added a configurable three-second semantic-provider time budget for scam and Guardian requests; slow providers fall back to keyword analysis.
+- Added frontend CI for locked dependency installation, security audit and production builds; browser journey checks remain manual.
+
 - Added a responsive frontend for scam checks, legal-information search and resources. Production build and browser integration checks pass with keyword fallback. A production browser test saved 12 public records, searched them offline, and reloaded the app offline. Android and live semantic frontend testing remain pending. Patched Vite to 6.4.6 after a dependency audit; npm reports zero vulnerabilities.
 - Added keyboard skip navigation, visible focus and reduced-motion support. A synthetic live Param 2 backend check returned the expected fake-job category; browser-to-provider and Android device tests remain pending.
 - Added a cybersecurity-themed animated web hero with reduced-motion support; production build passes. Visual browser review remains pending.

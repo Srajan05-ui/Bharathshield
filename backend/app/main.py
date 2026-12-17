@@ -1,3 +1,4 @@
+import asyncio
 import json
 import logging
 from contextlib import asynccontextmanager
@@ -72,9 +73,12 @@ async def semantic_matches(text: str, limit: int) -> list[DocumentedMatch]:
         return []
     try:
         index = SemanticIndex.load(INDEX_PATH)
-        embedding = await BharatgenProvider(settings).embed(redact_sensitive_text(text))
+        embedding = await asyncio.wait_for(
+            BharatgenProvider(settings).embed(redact_sensitive_text(text)),
+            timeout=settings.semantic_request_timeout_seconds,
+        )
         hits = index.search(embedding.vector, embedding.model_id, limit, threshold=settings.semantic_similarity_threshold)
-    except (SemanticIndexError, RuntimeError):
+    except (SemanticIndexError, RuntimeError, TimeoutError):
         return []
     with session_factory(engine)() as session:
         records = records_by_ids(session, [hit.record_id for hit in hits])
