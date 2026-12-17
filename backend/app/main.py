@@ -30,10 +30,15 @@ from backend.app.schemas import (
 )
 from backend.app.services.analysis import analyze
 from backend.app.services.guardian import GuardianDeduplicator
-from backend.app.services.knowledge import initialize_knowledge
+from backend.app.services.knowledge import DATASET_PATH, initialize_knowledge
 from backend.app.services.offline import build_package
 from backend.app.services.privacy import redact_sensitive_text
-from backend.app.services.semantic import SemanticIndex, SemanticIndexError
+from backend.app.services.rules import detect_indicators
+from backend.app.services.semantic import (
+    SemanticIndex,
+    SemanticIndexError,
+    StaleSemanticIndexError,
+)
 
 settings = get_settings()
 engine = create_database_engine(settings)
@@ -74,12 +79,12 @@ async def semantic_matches(text: str, limit: int) -> list[DocumentedMatch]:
     if not settings.semantic_retrieval_enabled or not INDEX_PATH.exists():
         return []
     try:
-        index = SemanticIndex.load(INDEX_PATH)
+        index = SemanticIndex.load_verified(INDEX_PATH, DATASET_PATH, settings.bharatgen_model_name)
         embedding = await asyncio.wait_for(
             BharatgenProvider(settings).embed(redact_sensitive_text(text)),
             timeout=settings.semantic_request_timeout_seconds,
         )
-        hits = index.search(embedding.vector, embedding.model_id, limit, threshold=settings.semantic_similarity_threshold)
+        hits = index.search(embedding.vector, embedding.model_id, limit, threshold=settings.semantic_similarity_threshold, module="fraud")
     except (SemanticIndexError, RuntimeError, TimeoutError):
         return []
     with session_factory(engine)() as session:
@@ -115,8 +120,10 @@ async def health() -> dict:
     index_status = "missing"
     if INDEX_PATH.exists():
         try:
-            index = SemanticIndex.load(INDEX_PATH)
-            index_status = "ready" if index.model_id == settings.bharatgen_model_name else "model_mismatch"
+            SemanticIndex.load_verified(INDEX_PATH, DATASET_PATH, settings.bharatgen_model_name)
+            index_status = "ready"
+        except StaleSemanticIndexError:
+            index_status = "stale"
         except SemanticIndexError:
             index_status = "invalid"
     return {
@@ -139,11 +146,13 @@ async def categories() -> dict:
 async def scam_analyze(payload: AnalyzeRequest, request: Request):
     matches = await semantic_matches(payload.text, payload.result_limit)
     if matches:
+        indicators = detect_indicators(redact_sensitive_text(payload.text))
         return {
             "request_id": request.state.request_id,
             "analysis_mode": "semantic",
             "status": "potential_match",
             "potential_category": matches[0].category,
+            "found_indicators": [item.model_dump() for item in indicators],
             "documented_matches": [match.model_dump() for match in matches],
             "limitations": ["Similarity is retrieval relevance, not a probability or safety determination."],
         }
@@ -153,15 +162,17 @@ async def scam_analyze(payload: AnalyzeRequest, request: Request):
 @app.post("/api/v1/guardian/analyze")
 async def guardian_analyze(payload: GuardianRequest, request: Request):
     if not guardian_deduplicator.first_seen(payload.event_id):
-        return {"request_id": request.state.request_id, "status": "duplicate_event", "analysis_mode": "keyword_fallback", "alert_title": "Already processed", "recommended_actions": [], "related_legal_record_ids": [], "sources": [], "disclaimer": "This event ID was recently processed; notification content is not retained."}
+        return {"request_id": request.state.request_id, "status": "duplicate_event", "analysis_mode": "keyword_fallback", "alert_title": "Already processed", "found_indicators": [], "recommended_actions": [], "related_legal_record_ids": [], "sources": [], "disclaimer": "This event ID was recently processed; notification content is not retained."}
     matches = await semantic_matches(payload.text, payload.result_limit)
     if matches:
+        indicators = detect_indicators(redact_sensitive_text(payload.text))
         return {
             "request_id": request.state.request_id,
             "status": "potential_match",
             "category": matches[0].category,
             "analysis_mode": "semantic",
             "alert_title": "Review this notification carefully",
+            "found_indicators": [item.model_dump() for item in indicators],
             "recommended_actions": matches[0].recommended_actions,
             "related_legal_record_ids": [],
             "sources": [citation.model_dump() for match in matches for citation in match.citations],

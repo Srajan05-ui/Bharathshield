@@ -24,13 +24,14 @@ Fraudulent messages can create urgency, impersonate institutions or ask for sens
 
 ## 💡 How JanSuraksha helps
 
-1. **🔎 Check a message:** submit a suspicious text and receive potential documented matches, warning signs, recommended actions and source links.
+1. **🔎 Explainable message check:** submit a suspicious text to see literal warning indicators found in your text separately from general documented warning signs, plus recommended actions and source links.
 2. **⚖️ Find guidance:** search a small set of source-linked cybercrime, banking and consumer-information records.
 3. **📚 Explore resources:** find official reporting and support channels.
-4. **📦 Save guidance offline:** store public knowledge on the device and search it locally after disconnecting. Submitted messages are not included.
-5. **📱 Guardian API:** an endpoint accepts an opted-in, sanitized notification preview. The Android notification-listener companion is **not yet implemented or real-device tested**.
+4. **📦 Offline safety kit:** access the bundled emergency checklist, `1930` helpline, and official reporting contacts with last-reviewed dates even without internet, or save the full public knowledge package locally. Submitted messages are never included.
+5. **📱 Consent-first Guardian companion:** interactive web consent console (global pause, per-app toggles, local-only inspection, and separate opt-in for `/api/v1/guardian/analyze`) plus a starter Kotlin blueprint in `mobile/android-guardian/`. Android Gradle builds and real-device notification-listener testing are **still pending**.
+6. **🆘 "I've already been scammed" recovery guide & UPI/QR safety check:** interactive checklists for sent money, shared OTP/PIN, clicked link, or installed remote app with `1930` and `cybercrime.gov.in` links (never promises recovery or submits reports automatically), plus an interactive RBI-sourced UPI/QR check.
 
-The web interface has English and **partial** Hindi/Marathi controls. Source-linked guidance and detailed analysis results are currently in English. Other-language messages can be submitted, but coverage varies and has not been comprehensively evaluated.
+Navigation, warning-sign indicators, UPI/QR safety check, recovery checklists, Guardian controls, and the offline safety kit are available in **English, Hindi, and Marathi**. Backend source-linked knowledge records currently remain in their reviewed English source; additional languages will be added after fluent review.
 
 ## 🧠 How it works
 

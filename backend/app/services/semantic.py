@@ -1,3 +1,4 @@
+import hashlib
 import json
 import math
 from dataclasses import dataclass
@@ -8,6 +9,10 @@ import numpy as np
 
 class SemanticIndexError(ValueError):
     """Raised when an embedding index is incompatible or unsafe to use."""
+
+
+class StaleSemanticIndexError(SemanticIndexError):
+    """The index no longer matches the reviewed dataset."""
 
 
 @dataclass(frozen=True)
@@ -29,6 +34,7 @@ class SemanticIndex:
         self.model_id = model_id
         self.dimensions = dimensions
         self.record_ids = [str(record["record_id"]) for record in records]
+        self.modules = [record.get("module") for record in records]
         self.vectors = vectors / norms[:, None]
 
     @classmethod
@@ -40,7 +46,32 @@ class SemanticIndex:
         except (KeyError, OSError, TypeError, ValueError, json.JSONDecodeError) as error:
             raise SemanticIndexError("Reference index cannot be loaded.") from error
 
-    def search(self, vector: tuple[float, ...], model_id: str, limit: int, threshold: float = 0.35) -> list[SemanticHit]:
+    @classmethod
+    def load_verified(cls, path: Path, dataset_path: Path, model_id: str | None) -> "SemanticIndex":
+        try:
+            payload = json.loads(path.read_text(encoding="utf-8"))
+            metadata = payload["metadata"]
+            records = payload["records"]
+            dataset_bytes = dataset_path.read_bytes()
+            reviewed = {
+                record["id"]: record["module"]
+                for record in json.loads(dataset_bytes)
+                if record["review_status"] == "verified"
+            }
+            indexed = {record["record_id"]: record["module"] for record in records}
+            if (metadata["dataset_sha256"] != hashlib.sha256(dataset_bytes).hexdigest()
+                    or metadata["record_count"] != len(records)
+                    or len(indexed) != len(records) or indexed != reviewed):
+                raise StaleSemanticIndexError("Reference index does not match the reviewed dataset.")
+            if not model_id or metadata["model_id"] != model_id:
+                raise SemanticIndexError("Reference index model does not match the configured provider.")
+            return cls(metadata["model_id"], int(metadata["dimensions"]), records)
+        except StaleSemanticIndexError:
+            raise
+        except (KeyError, OSError, TypeError, ValueError) as error:
+            raise SemanticIndexError("Reference index cannot be validated.") from error
+
+    def search(self, vector: tuple[float, ...], model_id: str, limit: int, threshold: float = 0.35, module: str | None = None) -> list[SemanticHit]:
         query = np.asarray(vector, dtype=np.float64)
         if model_id != self.model_id or query.ndim != 1 or query.size != self.dimensions or not np.isfinite(query).all():
             raise SemanticIndexError("Query embedding is incompatible with the reference index.")
@@ -48,5 +79,5 @@ class SemanticIndex:
         if query_norm == 0 or not math.isfinite(float(query_norm)):
             raise SemanticIndexError("Query embedding is invalid.")
         scores = self.vectors @ (query / query_norm)
-        ranked = np.argsort(-scores)[:limit]
+        ranked = [index for index in np.argsort(-scores) if module is None or self.modules[index] == module][:limit]
         return [SemanticHit(record_id=self.record_ids[index], score=float(scores[index])) for index in ranked if scores[index] >= threshold]

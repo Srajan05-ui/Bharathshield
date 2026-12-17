@@ -8,6 +8,18 @@
 
 ## Completed
 
+- Upgraded JanSuraksha with an animated Civic Cyber-Shield UI and six interactive features:
+  - 🚨 "I've already been scammed" recovery guide with 4 scenario tiles, checkable progress checklist, `1930` helpline & `cybercrime.gov.in/Webform/cyber_suspect.aspx` links, and clear non-recovery/non-auto-submission disclaimers.
+  - 🔍 Explainable warning signs (`found_indicators` in backend API + `explainWarningSigns` in frontend) clearly separating literal indicators found in the submitted message from general advice in matched guidance, without treating similarity as fraud probability.
+  - 💳 Interactive UPI & QR safety check with Money-IN vs Money-OUT flow banner, 2-step quick check, and 4 real-life scenarios citing RBI BE(A)WARE PDF and NPCI guidance.
+  - 📱 Consent-first Guardian companion web console (master pause, per-app controls, local browser preview check, and separate off-by-default cloud opt-in) plus a Kotlin NotificationListenerService blueprint in `mobile/android-guardian/`. Real-device Android testing and Gradle compilation remain pending.
+  - 🌐 Full English, Hindi, and Marathi journey across navigation, warning indicators, UPI/QR check, recovery checklists, Guardian controls, and the offline safety kit; backend retrieved knowledge records remain in English pending fluent review.
+  - 📴 Enhanced offline safety kit bundling the emergency checklist and official contacts (`1930`, `cybercrime.gov.in`, RBI CMS, `1915`) with explicit `Last reviewed` dates and category filters.
+
+- Added a source-linked recovery guide, UPI/QR safety information and literal-pattern explanations in the web interface. Android Guardian and human-reviewed translations are still pending.
+
+- Added semantic-index dataset checksum and reviewed-record validation, plus fraud-only filtering for scam/Guardian retrieval. Stale indexes are reported in health and use keyword fallback.
+
 - Increased frontend text/control sizes and added partial Hindi/Marathi UI language options, with explicit English-source limitations; language controls and build have been tested.
 
 - Reorganized the web interface into linkable home, scam check, guidance, resources and offline views to reduce scrolling. Clearly labelled that the interface and reviewed knowledge are English; multilingual input coverage is limited.

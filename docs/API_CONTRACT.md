@@ -12,7 +12,7 @@ Base path: `/api/v1`. Errors use `{ "request_id", "error": {"code", "message"} }
 | `GET /resources`, `/awareness` | Verified educational content |
 | `GET /offline/knowledge`, `/offline/version` | Versioned non-private offline package |
 
-Analysis responses include `request_id`, `analysis_mode`, a non-probabilistic status, matched documented records, citations, recommended actions and limitations. Semantic scores never imply probability of fraud. `POST /legal/search` now returns a source-linked record with `record_id`, category, description, recommended actions, source title/URL and `last_verified`; it always includes a legal-information disclaimer. Detailed schemas and examples will be exported from OpenAPI as routes are implemented and shared with Member 2 before changes.
+Analysis responses include `request_id`, `analysis_mode`, a non-probabilistic status, `found_indicators` (literal surface pattern cues detected in the redacted text, distinct from retrieved guidance), matched documented records, citations, recommended actions and limitations. Semantic scores never imply probability of fraud. `POST /legal/search` now returns a source-linked record with `record_id`, category, description, recommended actions, source title/URL and `last_verified`; it always includes a legal-information disclaimer. Detailed schemas and examples will be exported from OpenAPI as routes are implemented and shared with Member 2 before changes.
 
 `GET /offline/knowledge` returns a versioned package containing only reviewed public knowledge records and source metadata. It excludes private analyses, raw message datasets, API keys and embedding vectors. `GET /offline/version` exposes the package version and record count for client cache validation.
 
@@ -44,3 +44,5 @@ When semantic retrieval is enabled, the provider call has a total time budget co
 `GET /health` exposes safe dependency states only: database, semantic-provider configuration, semantic-index compatibility, semantic enablement and fallback availability. It never returns endpoint credentials or model vectors.
 
 The `database` field reports `ready` after a basic knowledge-table query or `unavailable` on a database error. `status` becomes `degraded` when the database check fails. Provider `configured` and index `ready` do not prove a live provider call will succeed.
+
+`semantic_index` reports `stale` when the reference index no longer matches the reviewed dataset or its record metadata. In that case semantic analysis falls back to keyword mode until the index is rebuilt. Scam and Guardian semantic searches filter to fraud records.

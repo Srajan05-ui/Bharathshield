@@ -45,6 +45,12 @@ class Citation(BaseModel):
     url: str
 
 
+class FoundIndicator(BaseModel):
+    indicator: str
+    label: str
+    reason: str
+
+
 class DocumentedMatch(BaseModel):
     record_id: str
     category: str
@@ -60,6 +66,7 @@ class AnalyzeResponse(BaseModel):
     analysis_mode: AnalysisMode
     status: str
     potential_category: str | None = None
+    found_indicators: list[FoundIndicator] = Field(default_factory=list)
     documented_matches: list[DocumentedMatch]
     limitations: list[str]
 

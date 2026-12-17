@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { languages, translatedText } from '../src/languages.js';
+import { getCopy, languages, translatedText } from '../src/languages.js';
 
 test('language choices translate common controls and preserve unknown source text', () => {
   assert.deepEqual(Object.keys(languages), ['en', 'hi', 'mr']);
@@ -8,4 +8,15 @@ test('language choices translate common controls and preserve unknown source tex
   assert.equal(translatedText('Scam check', 'mr'), 'संदेश तपासा');
   assert.equal(translatedText('Scam check', 'en'), 'Scam check');
   assert.equal(translatedText('Official source text', 'hi'), 'Official source text');
+});
+
+test('getCopy returns full UI copy for English, Hindi, and Marathi', () => {
+  for (const lang of ['en', 'hi', 'mr']) {
+    const copy = getCopy(lang);
+    assert.ok(copy.nav.recovery.length > 0);
+    assert.ok(copy.nav.upi.length > 0);
+    assert.ok(copy.nav.guardian.length > 0);
+    assert.ok(copy.offlineKitTitle.length > 0);
+    assert.equal(copy.features.length, 6);
+  }
 });

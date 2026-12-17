@@ -10,7 +10,7 @@ def test_health_does_not_expose_secrets() -> None:
     response = client.get("/api/v1/health")
     assert response.status_code == 200
     assert response.json()["semantic_provider"] in {"blocked", "configured"}
-    assert response.json()["semantic_index"] in {"missing", "ready", "model_mismatch", "invalid"}
+    assert response.json()["semantic_index"] in {"missing", "ready", "model_mismatch", "invalid", "stale"}
     assert "key" not in response.text.casefold()
 
 
@@ -44,6 +44,22 @@ def test_scam_analysis_flags_otp_without_a_safety_guarantee() -> None:
     assert body["status"] == "potential_match"
     assert body["analysis_mode"] == "keyword_fallback"
     assert body["potential_category"] == "otp_credential_request"
+    assert any(item["indicator"] == "credential_request" for item in body["found_indicators"])
+
+
+def test_scam_analysis_detects_upi_qr_and_impersonation_indicators() -> None:
+    response = client.post(
+        "/api/v1/scam/analyze",
+        json={"text": "RBI KYC officer says scan QR and enter UPI PIN to receive refund immediately."},
+    )
+    body = response.json()
+    assert response.status_code == 200
+    indicator_ids = {item["indicator"] for item in body["found_indicators"]}
+    assert {"credential_request", "impersonation", "upi_qr_trap", "urgency"}.issubset(indicator_ids)
+
+    neutral = client.post("/api/v1/scam/analyze", json={"text": "Meeting tomorrow at noon"})
+    assert neutral.status_code == 200
+    assert neutral.json()["found_indicators"] == []
 
 
 def test_blank_text_returns_safe_error_envelope() -> None:
