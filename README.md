@@ -165,7 +165,7 @@ npm test
 npm run build
 ```
 
-The recorded Param 2 control run reported **4/4 top-1 and top-3 scam matches** and **0/2 benign false positives**. The controls include English, Hindi, Romanized Hindi, Marathi and one benign Kannada query. The report records the expected and returned categories for each query: [queries](datasets/evaluation/multilingual_queries.json) · [results](reports/evaluation/multilingual_retrieval.json) · [evaluation script](scripts/evaluate_retrieval.py). This six-query sample is too small to establish real-world accuracy; it does not establish full Kannada interface support. A recorded live run averaged about 11.5 seconds across six queries; provider performance varies, and the API has a shorter semantic time budget with fallback. A comparable keyword baseline and broader independent testing remain future work. See [testing strategy](docs/TESTING.md).
+The recorded Param 2 control run reported **4/4 top-1 and top-3 scam matches** and **0/2 benign false positives**; the current keyword fallback matched **2/4** scam categories and had **0/2** benign false positives on the same examples. See the [evaluation](docs/EVALUATION.md) for each query, outputs, reproducibility and limitations. The controls include English, Hindi, Romanized Hindi, Marathi and one benign Kannada query. This six-query sample is too small to establish real-world accuracy; it does not establish full Kannada interface support. The recorded embedding run evaluated the index directly, not the complete deployed API. Broader independent testing remains necessary. See [testing strategy](docs/TESTING.md).
 
 ## 🔐 Privacy and safety
 
