@@ -8,6 +8,8 @@
 
 ## Completed
 
+- Added Cloudflare Pages frontend deployment configuration guidance and static headers; documented that the current SQLite/FTS backend requires adaptation before Python Workers deployment.
+
 - Health now checks the knowledge table and reports degraded database status; the frontend displays service availability without claiming live Param 2 connectivity.
 
 - Added automated frontend tests for HTML escaping and safe HTTPS source-link rendering; frontend CI runs them.
