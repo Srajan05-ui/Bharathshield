@@ -1,4 +1,5 @@
 @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;1,500;1,600&display=swap');
+.mobile-nav{display:none}.offline-actions{display:flex;gap:10px;flex-wrap:wrap}.offline-actions button:disabled{cursor:not-allowed;opacity:.45}@media(max-width:800px){.mobile-nav{display:flex;gap:22px;overflow-x:auto;padding:12px 6%;background:#f0f3e9;border-top:1px solid #dfe6da;white-space:nowrap}.mobile-nav a{font-size:12px;font-weight:700;color:#294638}.offline-actions{margin-top:20px}}
 /* Cybersecurity atmosphere: purely decorative, with reduced-motion support below. */
 body .hero{position:relative;background:radial-gradient(ellipse at 72% 42%,#124b49 0%,#102c2c 32%,#0a1c21 76%)}
 .hero:before{content:"";position:absolute;inset:0;pointer-events:none;background-image:linear-gradient(#71dfc20a 1px,transparent 1px),linear-gradient(90deg,#71dfc20a 1px,transparent 1px);background-size:46px 46px;mask-image:linear-gradient(90deg,transparent 5%,#000 60%);}
