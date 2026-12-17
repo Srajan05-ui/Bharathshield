@@ -1,4 +1,5 @@
 import './style.css';
+import './cyber.css';
 import { escapeHtml, safeLink } from './safety.js';
 
 const api = (import.meta.env.VITE_API_BASE_URL || (import.meta.env.DEV ? 'http://127.0.0.1:8000' : window.location.origin)).replace(/\/$/, '');
@@ -16,6 +17,25 @@ fetch(`${api}/api/v1/health`, {signal: AbortSignal.timeout(5000)})
   .catch(() => { serviceStatus.textContent = 'Service unavailable. You can still browse any guidance saved on this device.'; });
 
 const mobileNav = document.createElement('nav');
+document.querySelector('.header nav').insertAdjacentHTML('beforeend', '<a href="#offline">Offline</a>');
+const shieldMark = `<svg viewBox="0 0 48 56" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M24 2 44 9v14c0 14-8 23-20 30C12 46 4 37 4 23V9L24 2Z" fill="currentColor" opacity=".15"/><path d="M24 2 44 9v14c0 14-8 23-20 30C12 46 4 37 4 23V9L24 2Z" stroke="currentColor" stroke-width="2.5"/><path d="m15 27 6 6 13-14" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+document.querySelectorAll('.brand-icon').forEach(icon => { icon.innerHTML = shieldMark; });
+document.querySelector('.shield-inner').innerHTML = shieldMark;
+document.querySelector('.eyebrow').innerHTML = '<span class="pulse"></span> DIGITAL SAFETY &amp; FRAUD AWARENESS';
+document.querySelector('h1').innerHTML = 'Stay alert.<br><em>Stay secure.</em>';
+document.querySelector('.hero-copy > p').textContent = 'Spot suspicious messages, understand digital fraud and find trusted resources to take your next step.';
+document.querySelector('.trust strong').textContent = 'Independent safety guidance for everyone.';
+document.querySelector('.art-label').innerHTML = 'CYBER SAFETY<br>STARTS WITH YOU <span>✦</span>';
+document.querySelector('.art-card strong').textContent = 'Pause. Verify. Protect.';
+document.querySelector('.art-card small').textContent = 'Your first line of defence';
+document.querySelector('.art-number').innerHTML = 'SECURITY / AWARENESS<br>STAY INFORMED';
+const icons = [
+  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="m4 6 8 6 8-6M8 21h8"/></svg>',
+  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M12 3v18M5 21h14M4 7h16M7 7l-4 7h8L7 7Zm10 0-4 7h8l-4-7Z"/></svg>',
+  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2M8 3l1 2M16 3l-1 2"/></svg>'
+];
+document.querySelectorAll('.feature-icon').forEach((icon, index) => { icon.innerHTML = icons[index]; });
+document.querySelector('.footer-bottom').insertAdjacentHTML('beforebegin', '<p class="independent-note">An independent digital safety project. Not an official government or police website.</p>');
 mobileNav.className = 'mobile-nav';
 mobileNav.setAttribute('aria-label', 'Mobile navigation');
 mobileNav.innerHTML = '<a href="#check">Scam check</a><a href="#guidance">Guidance</a><a href="#resources">Resources</a><a href="#offline">Offline</a>';
@@ -25,6 +45,31 @@ const offlineSection = document.createElement('section');
 offlineSection.className = 'section offline'; offlineSection.id = 'offline';
 offlineSection.innerHTML = `<div class="section-tag">05 / AVAILABLE OFFLINE</div><div class="resource-head"><div><h2>Keep good advice<br><em>close at hand.</em></h2><p>Save public safety guidance on this device, then browse it without a connection. Your messages are never saved in this package.</p></div><div class="offline-actions"><button id="save-offline" class="outline-button">Save guidance ↗</button><button id="clear-offline" class="outline-button" type="button">Remove saved guidance</button></div></div><p id="offline-status" class="notice" role="status"></p><form id="offline-form" class="search"><label class="sr-only" for="offline-query">Search saved guidance</label><input id="offline-query" placeholder="Search saved guidance"><button type="submit">Search offline ↗</button></form><div id="offline-results" class="resource-grid" aria-live="polite"></div>`;
 document.querySelector('main').append(offlineSection);
+// Each hash selects a single tool view while retaining direct links and browser history.
+const views = {
+  home: [...document.querySelectorAll('.hero, .ticker, .intro, .features')],
+  check: [document.querySelector('#check')],
+  guidance: [document.querySelector('#guidance')],
+  resources: [document.querySelector('#resources')],
+  offline: [offlineSection],
+};
+function showView() {
+  const name = location.hash.slice(1) || 'home';
+  const active = Object.hasOwn(views, name) ? name : 'home';
+  for (const [view, sections] of Object.entries(views)) for (const section of sections) section.hidden = view !== active;
+  document.querySelectorAll('nav a').forEach(link => {
+    if (link.getAttribute('href') === `#${active}`) link.setAttribute('aria-current', 'page');
+    else link.removeAttribute('aria-current');
+  });
+  document.title = `${active === 'home' ? 'JanSuraksha' : `${active[0].toUpperCase()}${active.slice(1)} | JanSuraksha`} | Digital safety`;
+  window.scrollTo(0, 0);
+}
+window.addEventListener('hashchange', showView);
+showView();
+const languageNotice = document.createElement('p');
+languageNotice.className = 'notice language-notice';
+languageNotice.textContent = 'Interface and verified guidance are currently in English. You can enter messages in other languages, but results may be limited.';
+document.querySelector('.privacy-note').after(languageNotice);
 const offlineKey = 'jansuraksha-public-knowledge-v1';
 function offlinePackage() { try { const value = JSON.parse(localStorage.getItem(offlineKey)); return value && Array.isArray(value.records) ? value : null; } catch { return null; } }
 function offlineStatus() { const saved = offlinePackage(); document.querySelector('#clear-offline').disabled = !saved; document.querySelector('#offline-status').textContent = saved ? `Saved on this device · ${saved.records.length} records · package ${saved.version}. Sources may have changed; verify when online.` : 'No guidance saved yet. Connect to the backend and select Save guidance.'; }

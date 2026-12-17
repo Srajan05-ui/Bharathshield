@@ -8,6 +8,10 @@
 
 ## Completed
 
+- Reorganized the web interface into linkable home, scam check, guidance, resources and offline views to reduce scrolling. Clearly labelled that the interface and reviewed knowledge are English; multilingual input coverage is limited.
+
+- Refreshed the frontend with an independent cybersecurity identity, original shield icon, higher-contrast palette and responsive layout; checked desktop and mobile screenshots and the frontend build/tests.
+
 - Added Cloudflare Pages frontend deployment configuration guidance and static headers; documented that the current SQLite/FTS backend requires adaptation before Python Workers deployment.
 
 - Health now checks the knowledge table and reports degraded database status; the frontend displays service availability without claiming live Param 2 connectivity.

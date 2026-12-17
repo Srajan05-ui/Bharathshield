@@ -4,6 +4,8 @@ Run `npm ci`, then `npm run dev` from this directory. Start the backend separate
 
 The interface provides message analysis, legal-information search and official resources. In a production build, a service worker caches the app shell after a successful visit. Use **Save guidance** while online to store the public knowledge package on the device, then search it offline. **Remove saved guidance** deletes the saved knowledge package from this browser. Messages and analysis responses are not saved. Android notification monitoring is not implemented.
 
+Navigation uses shareable hash routes (`#home`, `#check`, `#guidance`, `#resources`, and `#offline`) without a server-side router. The interface and reviewed knowledge are currently English; other-language input can be submitted, but coverage and retrieval quality are limited and depend on the available backend mode.
+
 For an offline production check, run `npm run build` followed by `npm run preview -- --host localhost --port 5173 --strictPort`. With the backend running, select **Save guidance**; then disconnect and use **Search offline**. Offline guidance is a local keyword search, not offline AI inference. Reviewed translated guidance and a multilingual interface are not yet available.
 
 Run `npm test` for frontend rendering and link-safety regression tests.
